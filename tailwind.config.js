@@ -20,6 +20,8 @@ module.exports = {
             },
             fontFamily: {
                 sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+                montserrat: ['Montserrat', 'sans-serif'],
+                carlito: ['Carlito', 'sans-serif'],
             },
         },
     },

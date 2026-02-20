@@ -2,69 +2,40 @@ import { html, css } from 'lit';
 import { SlideBase } from './SlideBase.js';
 import * as THREE from 'three';
 
-export class Slide1 extends SlideBase {
-    static styles = [
-        SlideBase.styles,
-        css`
-      .content {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-        z-index: 10;
-        opacity: 0;
-        transition: opacity 1s ease-in-out 1s, transform 1s ease-out 1s;
-      }
+export class Slide1 extends SlideBase {    // We use Light DOM, so we must use Tailwind classes directly or inject styles
+  // Removed static styles as they are ignored in Light DOM
 
-      :host([active]) .content {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-      }
-      
-      .logo {
-        width: 300px;
-        margin-bottom: 2rem;
-        filter: drop-shadow(0 0 20px rgba(0, 91, 183, 0.5));
-      }
+  render() {
+    return html`
+      <div id="canvas-container" class="absolute inset-0 z-0 bg-gradient-to-br from-aixa-dark to-brand-blue-dark"></div>
+      <div class="content absolute inset-0 z-10 flex flex-col items-center justify-center opacity-0 transition-all duration-1000 ease-out transform translate-y-4 scale-95" 
+           style="${this.active ? 'opacity: 1; transform: translateY(0) scale(1);' : ''}">
+        <img src="/aixa_logo_web.svg" class="w-80 mb-8 drop-shadow-[0_0_20px_rgba(0,91,183,0.5)]" alt="Aixa Logo">
+        <h1 class="text-4xl font-light tracking-widest text-brand-blue-lightest drop-shadow-md text-center">
+            El chatbot para ambientes corporativos
+        </h1>
+      </div>
+    `;
+  }
 
-      h1 {
-        font-size: 2.5rem;
-        font-weight: 300;
-        letter-spacing: 0.1em;
-        color: var(--brand-blue-lightest);
-        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-      }
-      
-      #canvas-container {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 1;
-      }
-    `
-    ];
+  firstUpdated() {
+    this.initThreeJS();
+  }
 
-    firstUpdated() {
-        this.initThreeJS();
-    }
+  initThreeJS() {
+    const container = this.renderRoot.querySelector('#canvas-container');
+    const width = window.innerWidth;
+    const height = window.innerHeight;
 
-    initThreeJS() {
-        const container = this.renderRoot.querySelector('#canvas-container');
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true });
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ alpha: true });
+    renderer.setSize(width, height);
+    container.appendChild(renderer.domElement);
 
-        renderer.setSize(width, height);
-        container.appendChild(renderer.domElement);
-
-        // Cloud Shader Material
-        const fragmentShader = `
+    // Cloud Shader Material
+    const fragmentShader = `
       uniform float iTime;
       uniform vec2 iResolution;
       uniform vec3 iColor;
@@ -112,50 +83,40 @@ export class Slide1 extends SlideBase {
       }
     `;
 
-        const uniforms = {
-            iTime: { value: 0 },
-            iResolution: { value: new THREE.Vector2(width, height) },
-            iColor: { value: new THREE.Color('#005bb7') } // Aixa blue
-        };
+    const uniforms = {
+      iTime: { value: 0 },
+      iResolution: { value: new THREE.Vector2(width, height) },
+      iColor: { value: new THREE.Color('#005bb7') } // Aixa blue
+    };
 
-        const geometry = new THREE.PlaneGeometry(2, 2);
-        const material = new THREE.ShaderMaterial({
-            uniforms: uniforms,
-            fragmentShader: fragmentShader,
-            vertexShader: `
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      fragmentShader: fragmentShader,
+      vertexShader: `
         void main() {
           gl_Position = vec4( position, 1.0 );
         }
       `
-        });
+    });
 
-        const mesh = new THREE.Mesh(geometry, material);
-        scene.add(mesh);
-        camera.position.z = 1;
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    camera.position.z = 1;
 
-        const animate = () => {
-            requestAnimationFrame(animate);
-            uniforms.iTime.value += 0.01;
-            renderer.render(scene, camera);
-        };
+    const animate = () => {
+      requestAnimationFrame(animate);
+      uniforms.iTime.value += 0.01;
+      renderer.render(scene, camera);
+    };
 
-        animate();
+    animate();
 
-        window.addEventListener('resize', () => {
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
-        });
-    }
-
-    render() {
-        return html`
-      <div id="canvas-container"></div>
-      <div class="content">
-        <img src="../images/aixa_logo_web.svg" class="logo" alt="Aixa Logo">
-        <h1>El chatbot para ambientes corporativos</h1>
-      </div>
-    `;
-    }
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
+    });
+  }
 }
 
 customElements.define('slide-one', Slide1);

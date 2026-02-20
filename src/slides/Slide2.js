@@ -2,112 +2,36 @@ import { html, css } from 'lit';
 import { SlideBase } from './SlideBase.js';
 
 export class Slide2 extends SlideBase {
-    static styles = [
-        SlideBase.styles,
-        css`
-      .container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-        width: 100%;
-        background: radial-gradient(circle at center, var(--brand-blue-medium), var(--aixa-dark));
-      }
+  // Removed static styles as they are ignored in Light DOM
 
-      h2 {
-        font-size: 3rem;
-        margin-bottom: 3rem;
-        color: var(--brand-blue-lightest);
-        text-transform: uppercase;
-        letter-spacing: 0.2rem;
-        opacity: 0;
-        transform: translateY(-20px);
-        transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-      }
-
-      :host([active]) h2 {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      .agenda-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 2rem;
-        width: 80%;
-        max-width: 1200px;
-      }
-
-      .agenda-item {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        padding: 2rem;
-        border-radius: 1rem;
-        cursor: pointer;
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        opacity: 0;
-        transform: translateY(20px);
-      }
-
-      :host([active]) .agenda-item {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      /* Staggered animation delays */
-      :host([active]) .agenda-item:nth-child(1) { transition-delay: 0.2s; }
-      :host([active]) .agenda-item:nth-child(2) { transition-delay: 0.3s; }
-      :host([active]) .agenda-item:nth-child(3) { transition-delay: 0.4s; }
-      :host([active]) .agenda-item:nth-child(4) { transition-delay: 0.5s; }
-      :host([active]) .agenda-item:nth-child(5) { transition-delay: 0.6s; }
-
-      .agenda-item:hover {
-        background: rgba(255, 255, 255, 0.15);
-        border-color: var(--brand-blue-light);
-        transform: scale(1.1) translateY(-10px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        z-index: 10;
-      }
-
-      .agenda-item h3 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-        color: var(--aixa-light);
-      }
-
-      .agenda-item p {
-        font-size: 1rem;
-        color: var(--brand-blue-lightest2);
-        opacity: 0.8;
-      }
-    `
+  render() {
+    const items = [
+      { title: "Que es Aixa Bot", desc: "El asistente inteligente corporativo." },
+      { title: "Casos de Uso", desc: "Aplicaciones reales en tu empresa." },
+      { title: "Clientes", desc: "Quienes confían en nosotros." },
+      { title: "Arquitectura", desc: "Seguridad y escalabilidad." },
+      { title: "Costos", desc: "Planes a tu medida." }
     ];
 
-    render() {
-        const items = [
-            { title: "Que es Aixa Bot", desc: "El asistente inteligente corporativo." },
-            { title: "Casos de Uso", desc: "Aplicaciones reales en tu empresa." },
-            { title: "Clientes", desc: "Quienes confían en nosotros." },
-            { title: "Arquitectura", desc: "Seguridad y escalabilidad." },
-            { title: "Costos", desc: "Planes a tu medida." }
-        ];
-
-        return html`
-      <div class="container">
-        <h2>Agenda</h2>
-        <div class="agenda-grid">
-          ${items.map(item => html`
-            <div class="agenda-item">
-              <h3>${item.title}</h3>
-              <p>${item.desc}</p>
+    return html`
+      <div class="flex flex-col justify-center items-center h-full w-full bg-[radial-gradient(circle_at_center,var(--brand-blue-medium),var(--aixa-dark))] font-montserrat">
+        <h2 class="text-6xl mb-16 text-brand-blue-lightest uppercase tracking-[0.2em] font-light transition-all duration-1000 ease-out transform ${this.active ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}">
+            Agenda
+        </h2>
+        <div class="grid grid-cols-3 gap-8 w-4/5 max-w-6xl font-carlito">
+          ${items.map((item, index) => html`
+            <div class="bg-white/5 border border-white/10 backdrop-blur-md p-10 rounded-2xl cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-white/15 hover:border-brand-blue-light hover:scale-110 hover:-translate-y-4 hover:shadow-[0_20px_40px_rgba(0,91,183,0.4)] hover:z-20 group relative overflow-hidden
+                        ${this.active ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}"
+                 style="transition-delay: ${this.active ? (index * 100 + 200) + 'ms' : '0ms'}">
+              <div class="absolute inset-0 bg-gradient-to-tr from-brand-blue-light/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <h3 class="text-3xl mb-4 text-aixa-light group-hover:text-white transition-colors relative z-10 font-bold">${item.title}</h3>
+              <p class="text-lg text-brand-blue-lightest2 opacity-80 group-hover:opacity-100 transition-opacity relative z-10 font-light tracking-wide">${item.desc}</p>
             </div>
           `)}
         </div>
       </div>
     `;
-    }
+  }
 }
 
 customElements.define('slide-two', Slide2);

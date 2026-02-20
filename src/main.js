@@ -1,3 +1,4 @@
+import '../css/style.css';
 import './navigator/Navigator.js';
 import { Slide1 } from './slides/Slide1.js';
 import { Slide2 } from './slides/Slide2.js';
