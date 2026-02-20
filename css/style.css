@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --aixa-dark: #001a2c;
+  --aixa-blue: #005bb7;
+  --aixa-light: #e0f2fe;
+
+  /* Brand Corporate Colors */
+  --brand-blue-dark: #083461;
+  --brand-blue-medium: #0b4886;
+  --brand-blue-light: #116bc6;
+  --brand-green-dark: #0b8512;
+  --brand-red-dark: #8c0c16;
+  --brand-blue-lightest: #ecf4fd;
+  --brand-blue-lightest2: #fbfcfe;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--aixa-dark);
+  font-family: 'Inter', sans-serif;
+  color: white;
+}
